@@ -28,13 +28,7 @@ const app  = express();
 const PORT = process.env.PORT || 3001;
 
 /* ── Middleware ── */
-// Enable CORS and allow access from frontend domain
-const corsOptions = {
-  origin: process.env.FRONTEND_URL || '*', // Set this in Render's Environment Variables (e.g. https://my-frontend.onrender.com)
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-};
-app.use(cors(corsOptions));
+app.use(cors());                         // allow all origins
 app.use(express.json());                 // parse JSON request bodies
 
 /* ── Serve static frontend files from parent directory ── */

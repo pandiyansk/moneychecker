@@ -5,10 +5,9 @@
 'use strict';
 
 /* ── API base URL ── */
-// For Vanilla JS / direct deployment on Render
-let API = 'https://<my-backend>.onrender.com/api'; 
-// If using React or a bundler, utilize REACT_APP_API_URL:
-// API = process.env.REACT_APP_API_URL || 'https://<my-backend>.onrender.com/api';
+const BASE_URL = "https://moneytracker-7o6n.onrender.com";
+
+let API = `${BASE_URL}/api`;
 
 // For local development fallback:
 if (window.location.hostname === 'localhost') {
