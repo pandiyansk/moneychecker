@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>BuildMyStore — Cost Tracker</title>
+  <meta name="description" content="Track every rupee of your store build — materials, labour, and one-time costs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════════ -->
+<div id="authScreen" class="screen auth-screen">
+  <div class="auth-card">
+    <div class="brand">
+      <span class="brand-icon">🏪</span>
+      <span class="brand-name">BUILDMYSTORE</span>
+    </div>
+    <p class="brand-sub">Store Build Cost Tracker</p>
+
+    <!-- Tab switcher -->
+    <div class="tab-switcher" role="tablist">
+      <button class="tab-btn active" id="tabSignin" role="tab" onclick="App.auth.showTab('signin')">Sign In</button>
+      <button class="tab-btn"        id="tabSignup" role="tab" onclick="App.auth.showTab('signup')">Create Account</button>
+    </div>
+
+    <!-- Sign In -->
+    <form id="formSignin" class="auth-form" novalidate>
+      <div class="form-field">
+        <label class="field-label" for="siEmail">Email</label>
+        <input class="field-input" type="email" id="siEmail" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="siPassword">Password</label>
+        <input class="field-input" type="password" id="siPassword" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <p class="field-error hidden" id="siError"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="siBtn">Sign In</button>
+    </form>
+
+    <!-- Create Account -->
+    <form id="formSignup" class="auth-form hidden" novalidate>
+      <div class="form-field">
+        <label class="field-label" for="suName">Full Name</label>
+        <input class="field-input" type="text" id="suName" placeholder="John Doe" autocomplete="name" />
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="suEmail">Email</label>
+        <input class="field-input" type="email" id="suEmail" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="suPassword">Password</label>
+        <input class="field-input" type="password" id="suPassword" placeholder="Min. 6 characters" autocomplete="new-password" />
+      </div>
+      <p class="field-error hidden" id="suError"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="suBtn">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════ -->
+<div id="appShell" class="screen app-shell hidden">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="bottomNav">
+    <div class="sidebar-header">
+      <span class="brand-icon-sm">🏪</span>
+      <span class="brand-name-sm">BUILDMYSTORE</span>
+    </div>
+    <div class="sidebar-links">
+      <button class="nav-btn active" data-page="home" id="navHome">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-page="purchases" id="navPurchases">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" height="22" width="22"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+        <span>Purchases</span>
+      </button>
+      <button class="nav-btn" data-page="analytics" id="navAnalytics">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analytics</span>
+      </button>
+      <button class="nav-btn" data-page="reports" id="navReports">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Reports</span>
+      </button>
+      <button class="nav-btn" data-page="projects" id="navProjects">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Projects</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN AREA -->
+  <div class="main-wrapper">
+    <header class="top-bar">
+      <div class="top-bar-left">
+      </div>
+      <div class="top-bar-right">
+        <div class="user-profile">
+          <div class="avatar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <span class="user-greeting" id="userGreeting"></span>
+        </div>
+        <button class="icon-btn" id="logoutBtn" title="Logout" aria-label="Logout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content" id="mainContent">
+
+    <!-- ── HOME ── -->
+    <section class="page" id="pageHome">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub">All store projects at a glance</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnNewProjectHome">+ New Project</button>
+      </div>
+
+      <!-- Global stats -->
+      <div class="stats-row" id="globalStats">
+        <div class="stat-card"><div class="stat-lbl">Projects</div><div class="stat-val" id="gTotal">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Budget</div><div class="stat-val" id="gBudget">₹0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Spent</div><div class="stat-val orange" id="gSpent">₹0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Remaining</div><div class="stat-val green" id="gRemaining">₹0</div></div>
+      </div>
+
+      <!-- Project cards list -->
+      <div id="homeProjectList"></div>
+
+      <!-- Empty state -->
+      <div class="empty-state hidden" id="homeEmpty">
+        <div class="empty-icon">📊</div>
+        <h3>No Projects Yet</h3>
+        <p>Create your first project or try the sample data.</p>
+        <button class="btn btn-secondary" id="btnLoadSample">Load Sample Data</button>
+      </div>
+    </section>
+
+    <!-- ── PURCHASES ── -->
+    <section class="page hidden" id="pagePurchases">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Purchases</h1>
+          <p class="page-sub">All expense records</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnNewPurchase">+ Add</button>
+      </div>
+
+      <!-- Project filter -->
+      <div class="form-field">
+        <select class="field-input" id="purchaseProjectFilter"></select>
+      </div>
+
+      <!-- Section filter chips -->
+      <div class="chip-row" id="purchaseChips">
+        <button class="chip active" data-val="all">All</button>
+        <button class="chip" data-val="Materials">Materials</button>
+        <button class="chip" data-val="Labour">Labour</button>
+        <button class="chip" data-val="One-time Cost">One-time</button>
+      </div>
+
+      <div id="purchaseList"></div>
+    </section>
+
+    <!-- ── ANALYTICS ── -->
+    <section class="page hidden" id="pageAnalytics">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Analytics</h1>
+          <p class="page-sub">Spending breakdown &amp; insights</p>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <select class="field-input" id="analyticsProjectFilter"></select>
+      </div>
+
+      <!-- Summary tiles -->
+      <div class="stats-row" id="analyticsSummary"></div>
+
+      <!-- Charts -->
+      <div class="card" id="cardCatBreakdown">
+        <h3 class="card-title">Category Breakdown</h3>
+        <div id="catBars"></div>
+      </div>
+
+      <div class="card" id="cardSecBreakdown">
+        <h3 class="card-title">Section Breakdown</h3>
+        <div id="secBars"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🔥 Top Purchases</h3>
+        <div id="topPurchases"></div>
+      </div>
+    </section>
+
+    <!-- ── REPORTS ── -->
+    <section class="page hidden" id="pageReports">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Reports</h1>
+          <p class="page-sub">Project summaries &amp; exports</p>
+        </div>
+      </div>
+      <div id="reportList"></div>
+    </section>
+
+    <!-- ── PROJECTS ── -->
+    <section class="page hidden" id="pageProjects">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Projects</h1>
+          <p class="page-sub">Manage store locations</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnNewProjectTab">+ New</button>
+      </div>
+      <div id="projectsTabList"></div>
+    </section>
+
+  </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- Project Modal -->
+<div class="modal-overlay hidden" id="modalProject" role="dialog" aria-modal="true" aria-labelledby="projModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 class="modal-title" id="projModalTitle">New Project</h2>
+      <button class="icon-btn" id="closeProjectModal" aria-label="Close">✕</button>
+    </div>
+    <form id="formProject" novalidate>
+      <input type="hidden" id="projEditId" />
+      <div class="form-field">
+        <label class="field-label" for="projName">Store / Project Name *</label>
+        <input class="field-input" type="text" id="projName" placeholder="e.g. Main Street Store" />
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="projLocation">Location *</label>
+        <input class="field-input" type="text" id="projLocation" placeholder="e.g. Chennai, Tamil Nadu" />
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="projBudget">Total Budget (₹) *</label>
+        <input class="field-input" type="number" id="projBudget" placeholder="e.g. 3500000" min="1" />
+      </div>
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="field-label" for="projStart">Start Date</label>
+          <input class="field-input" type="date" id="projStart" />
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="projEnd">End Date</label>
+          <input class="field-input" type="date" id="projEnd" />
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="projStatus">Status</label>
+        <select class="field-input" id="projStatus">
+          <option value="Planning">Planning</option>
+          <option value="In Progress">In Progress</option>
+          <option value="On Hold">On Hold</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+      <p class="field-error hidden" id="projError"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelProjectModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="projSubmitBtn">Create Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Purchase Modal -->
+<div class="modal-overlay hidden" id="modalPurchase" role="dialog" aria-modal="true" aria-labelledby="purchModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 class="modal-title" id="purchModalTitle">Add Purchase</h2>
+      <button class="icon-btn" id="closePurchaseModal" aria-label="Close">✕</button>
+    </div>
+    <form id="formPurchase" novalidate>
+      <!-- Project -->
+      <div class="form-field">
+        <label class="field-label" for="purchProject">Project *</label>
+        <select class="field-input" id="purchProject"></select>
+      </div>
+
+      <!-- Section chips -->
+      <div class="form-field">
+        <label class="field-label">Section *</label>
+        <div class="chip-row" id="sectionChips">
+          <button type="button" class="chip active" data-sec="Materials">🧱 Materials</button>
+          <button type="button" class="chip" data-sec="Labour">👷 Labour</button>
+          <button type="button" class="chip" data-sec="One-time Cost">📋 One-time</button>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="form-field">
+        <label class="field-label" for="purchCategory">Category *</label>
+        <select class="field-input" id="purchCategory">
+          <option value="">— Select Category —</option>
+        </select>
+      </div>
+
+      <!-- Item -->
+      <div class="form-field">
+        <label class="field-label" for="purchItem">Item *</label>
+        <select class="field-input" id="purchItem">
+          <option value="">— Select Category First —</option>
+        </select>
+      </div>
+
+      <!-- Amount & Date -->
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="field-label" for="purchAmount">Amount (₹) *</label>
+          <input class="field-input" type="number" id="purchAmount" placeholder="0" min="1" />
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="purchDate">Date *</label>
+          <input class="field-input" type="date" id="purchDate" />
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="form-field">
+        <label class="field-label" for="purchNotes">Notes (optional)</label>
+        <input class="field-input" type="text" id="purchNotes" placeholder="Any extra detail…" />
+      </div>
+
+      <p class="field-error hidden" id="purchError"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelPurchaseModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="purchSubmitBtn">Add Purchase</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="modal-overlay hidden" id="modalConfirm" role="dialog" aria-modal="true">
+  <div class="modal-box modal-box-sm">
+    <div class="modal-head">
+      <h2 class="modal-title" id="confirmTitle">Confirm</h2>
+    </div>
+    <p id="confirmMsg" style="color:var(--text-sec);font-size:14px;margin-bottom:20px;"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+      <button class="btn btn-danger" id="confirmOk">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+<!-- Hidden PDF render area — filled programmatically, captured by html2canvas -->
+<div id="report-content" style="
+  position:fixed;top:-9999px;left:-9999px;
+  width:794px;background:#ffffff;
+  font-family:'Inter',sans-serif;
+  padding:0;z-index:-1;pointer-events:none;
+"></div>
+
+<!-- CDN Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
