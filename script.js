@@ -5,7 +5,16 @@
 'use strict';
 
 /* ── API base URL ── */
-const API        = 'http://localhost:3001/api';
+// For Vanilla JS / direct deployment on Render
+let API = 'https://<my-backend>.onrender.com/api'; 
+// If using React or a bundler, utilize REACT_APP_API_URL:
+// API = process.env.REACT_APP_API_URL || 'https://<my-backend>.onrender.com/api';
+
+// For local development fallback:
+if (window.location.hostname === 'localhost') {
+  API = 'http://localhost:3001/api';
+}
+
 const USERS_KEY  = 'bms_users_v2';   // auth stays localStorage
 const SESSION_KEY= 'bms_session_v2'; // current user session
 
