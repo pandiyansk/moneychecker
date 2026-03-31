@@ -5,7 +5,11 @@
 'use strict';
 
 /* ── API base URL ── */
+<<<<<<< HEAD
 const BASE_URL = "https://moneytracker-7o6n.onrender.com";
+=======
+const BASE_URL = "https://moneychecker-production.up.railway.app";
+>>>>>>> c305afc (update api url)
 
 let API = `${BASE_URL}/api`;
 
